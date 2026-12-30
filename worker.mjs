@@ -6,8 +6,9 @@ const JSON_HEADERS = {
 };
 
 /**
- * Cloudflare Worker 對外提供 /api/market，其餘請求交給靜態資產。
- * Yahoo 請求在 Worker 內執行，因此瀏覽器不需要繞過 CORS 或暴露代理商。
+ * Cloudflare Worker exposes /api/market and forwards all other requests to
+ * static assets. Yahoo requests run inside the Worker, so the browser does not
+ * need to bypass CORS or expose a proxy provider.
  */
 export default {
   async fetch(request, environment) {
@@ -26,7 +27,7 @@ export default {
         if (payload.quotes.length === 0) {
           return new Response(
             JSON.stringify({
-              message: "目前無法取得市場行情，請稍後再試。",
+              message: "Market data is currently unavailable. Please try again shortly.",
               failures: payload.failures,
             }),
             { status: 502, headers: JSON_HEADERS },
@@ -39,7 +40,7 @@ export default {
       } catch (error) {
         return new Response(
           JSON.stringify({
-            message: "目前無法取得市場行情，請稍後再試。",
+            message: "Market data is currently unavailable. Please try again shortly.",
             detail: error instanceof Error ? error.message : String(error),
           }),
           { status: 502, headers: JSON_HEADERS },

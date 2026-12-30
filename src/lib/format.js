@@ -48,27 +48,27 @@ export function formatPercent(value, withSign = true) {
 }
 
 export function formatTime(isoString) {
-  return new Intl.DateTimeFormat("zh-TW", {
-    month: "2-digit",
-    day: "2-digit",
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hour12: true,
   }).format(new Date(isoString));
 }
 
 export function formatClock(isoString) {
-  if (!isoString) return "尚未更新";
-  return new Intl.DateTimeFormat("zh-TW", {
+  if (!isoString) return "Not updated";
+  return new Intl.DateTimeFormat("en-US", {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
-    hour12: false,
+    hour12: true,
   }).format(new Date(isoString));
 }
 
 export function getNewYorkDate() {
-  // en-CA 的短日期格式固定為 YYYY-MM-DD，方便作為每日基準值的鍵。
+  // en-CA's short date format is YYYY-MM-DD, which is convenient as a daily baseline key.
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/New_York",
     year: "numeric",

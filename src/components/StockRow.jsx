@@ -24,7 +24,7 @@ export default function StockRow({ stock, onTrade }) {
         <div className="stock-name">
           <div>
             <strong>{stock.symbol}</strong>
-            {stock.stale && <span className="stale-dot" title="使用快取報價">快取</span>}
+            {stock.stale && <span className="stale-dot" title="Using cached quote">Cached</span>}
           </div>
           <span>{stock.name}</span>
         </div>
@@ -34,7 +34,7 @@ export default function StockRow({ stock, onTrade }) {
         <Sparkline
           data={stock.points}
           positive={positive}
-          label={`${stock.symbol} 股價`}
+          label={`${stock.symbol} price`}
         />
       </div>
 
@@ -52,10 +52,10 @@ export default function StockRow({ stock, onTrade }) {
 
       <div className="stock-actions">
         <button className="trade-button trade-button--buy" type="button" onClick={() => onTrade(stock.symbol, "buy")}>
-          買入
+          Buy
         </button>
         <button className="trade-button trade-button--sell" type="button" onClick={() => onTrade(stock.symbol, "sell")}>
-          賣出
+          Sell
         </button>
       </div>
     </article>

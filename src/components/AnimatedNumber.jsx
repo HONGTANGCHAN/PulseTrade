@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * 以 requestAnimationFrame 在兩個價格間插值，並透過短暫閃色提示變動方向。
- * tabular-nums 由 CSS 控制，動畫期間數字寬度不會忽寬忽窄。
+ * Interpolate between price updates with requestAnimationFrame and briefly
+ * flash the direction of change. CSS controls tabular-nums so number widths
+ * remain stable throughout the animation.
  */
 export default function AnimatedNumber({
   value,

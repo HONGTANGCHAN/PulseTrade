@@ -24,8 +24,8 @@ export default function Sparkline({ data, positive, label }) {
 
   if (values.length < 2) {
     return (
-      <div className="sparkline sparkline--empty" aria-label={`${label} 尚無足夠走勢資料`}>
-        <span>等待走勢</span>
+      <div className="sparkline sparkline--empty" aria-label={`${label} has insufficient chart data`}>
+        <span>Waiting for chart data</span>
       </div>
     );
   }
@@ -46,7 +46,7 @@ export default function Sparkline({ data, positive, label }) {
       className="sparkline"
       viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-label={`${label} 本交易日走勢，${positive ? "上漲" : "下跌"}`}
+      aria-label={`${label} intraday chart, ${positive ? "up" : "down"}`}
       preserveAspectRatio="none"
     >
       <defs>

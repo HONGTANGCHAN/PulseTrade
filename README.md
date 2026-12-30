@@ -118,6 +118,8 @@ Stock Market Simulator/
 │   └── styles.css
 ├── scripts/
 │   └── smoke.mjs
+├── public/
+│   └── _headers
 ├── shared/
 │   └── market.mjs
 ├── tests/

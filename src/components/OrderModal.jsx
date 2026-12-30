@@ -73,11 +73,11 @@ export default function OrderModal({
 
   return (
     <Modal
-      eyebrow={`${quote.symbol} · 最新報價 ${formatCurrency(quote.price)}`}
-      title="建立模擬委託"
+      eyebrow={`${quote.symbol} · Latest quote ${formatCurrency(quote.price)}`}
+      title="Create paper order"
       onClose={onClose}
     >
-      <div className="segmented-control" aria-label="委託方向">
+      <div className="segmented-control" aria-label="Order side">
         <button
           className={type === "buy" ? "active buy" : ""}
           type="button"
@@ -87,7 +87,7 @@ export default function OrderModal({
           }}
         >
           <ArrowDownLeft size={17} />
-          買入
+          Buy
         </button>
         <button
           className={type === "sell" ? "active sell" : ""}
@@ -98,14 +98,14 @@ export default function OrderModal({
           }}
         >
           <ArrowUpRight size={17} />
-          賣出
+          Sell
         </button>
       </div>
 
       <form onSubmit={submit}>
         <label className="field-label" htmlFor="order-quantity">
-          股數
-          <span>支援小數股，最多 {MAX_DECIMALS} 位小數</span>
+          Shares
+          <span>Fractional shares supported, up to {MAX_DECIMALS} decimal places</span>
         </label>
         <div className={`quantity-field ${error ? "has-error" : ""}`}>
           <input
@@ -122,7 +122,7 @@ export default function OrderModal({
               setError("");
             }}
           />
-          <span>股</span>
+          <span>shares</span>
         </div>
 
         <div className="preset-row">
@@ -133,34 +133,34 @@ export default function OrderModal({
               onClick={() => applyPreset(preset)}
               disabled={type === "sell" && heldShares <= 0}
             >
-              {preset === 1 ? "最大" : `${preset * 100}%`}
+              {preset === 1 ? "Max" : `${preset * 100}%`}
             </button>
           ))}
         </div>
 
         <div className="order-balance-line">
-          <span>{type === "buy" ? "可用現金" : "目前持有"}</span>
+          <span>{type === "buy" ? "Available cash" : "Shares held"}</span>
           <strong>
             {type === "buy"
               ? formatCurrency(account.cash)
-              : `${formatQuantity(heldShares)} 股`}
+              : `${formatQuantity(heldShares)} shares`}
           </strong>
         </div>
 
         <div className="order-summary">
           <div>
-            <span>預估成交金額</span>
+            <span>Estimated trade value</span>
             <strong>{formatCurrency(grossAmount)}</strong>
           </div>
           <div>
             <span>
-              手續費 {account.feeEnabled ? `(${FEE_RATE * 100}%)` : "（已關閉）"}
+              Fee {account.feeEnabled ? `(${FEE_RATE * 100}%)` : "(disabled)"}
             </span>
             <strong>{formatCurrency(fee)}</strong>
           </div>
           {type === "sell" && validQuantity > 0 && heldShares > 0 && (
             <div>
-              <span>預估已實現損益</span>
+              <span>Estimated realized P&L</span>
               <strong className={estimatedPnl >= 0 ? "positive" : "negative"}>
                 {formatCurrency(estimatedPnl)} ({formatPercent(
                   averageCost > 0 ? (estimatedPnl / (averageCost * validQuantity)) * 100 : 0,
@@ -169,7 +169,7 @@ export default function OrderModal({
             </div>
           )}
           <div className="order-total">
-            <span>{type === "buy" ? "預估支出" : "預估入帳"}</span>
+            <span>{type === "buy" ? "Estimated debit" : "Estimated proceeds"}</span>
             <strong>{formatCurrency(total)}</strong>
           </div>
         </div>
@@ -182,11 +182,13 @@ export default function OrderModal({
         )}
 
         <button className={`primary-action primary-action--${type}`} type="submit">
-          {type === "buy" ? "確認買入" : "確認賣出"} {validQuantity > 0 && formatQuantity(validQuantity)} 股
+          Confirm {type === "buy" ? "buy" : "sell"}{" "}
+          {validQuantity > 0 && `${formatQuantity(validQuantity)} shares`}
         </button>
         <p className="modal-note">
           <ShieldCheck size={14} />
-          模擬委託會立即以最新報價成交，不會送往證券交易所。
+          Paper orders execute immediately at the latest quote and are never sent
+          to an exchange.
         </p>
       </form>
     </Modal>

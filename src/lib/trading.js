@@ -58,8 +58,9 @@ export function getPortfolioMetrics(account, quotes) {
 }
 
 /**
- * 所有委託都先在這裡做純函式驗證，再產生新帳戶狀態。
- * 這樣可避免 UI 與實際扣款規則不一致，也能直接進行單元測試。
+ * Validate every order in this pure function before producing the next account
+ * state. This keeps UI rules aligned with actual balance changes and allows
+ * direct unit testing.
  */
 export function executeTrade(account, quote, input) {
   const type = input.type;
@@ -67,16 +68,16 @@ export function executeTrade(account, quote, input) {
   const price = Number(quote?.price);
 
   if (type !== "buy" && type !== "sell") {
-    return { ok: false, error: "委託方向無效。" };
+    return { ok: false, error: "Invalid order side." };
   }
   if (!quote || !Number.isFinite(price) || price <= 0) {
-    return { ok: false, error: "目前沒有可用的即時報價，請稍後再試。" };
+    return { ok: false, error: "No current quote is available. Please try again shortly." };
   }
   if (!Number.isFinite(quantity) || quantity <= 0) {
-    return { ok: false, error: "請輸入大於 0 的有效股數。" };
+    return { ok: false, error: "Enter a valid quantity greater than 0." };
   }
   if (quantity > 1_000_000_000) {
-    return { ok: false, error: "單筆委託股數不可超過 1,000,000,000 股。" };
+    return { ok: false, error: "A single order cannot exceed 1,000,000,000 shares." };
   }
 
   const grossAmount = roundMoney(price * quantity);
@@ -88,13 +89,13 @@ export function executeTrade(account, quote, input) {
     if (totalDebit > account.cash + 1e-8) {
       return {
         ok: false,
-        error: `現金不足：此筆交易需要 ${totalDebit.toLocaleString("en-US", {
+        error: `Insufficient cash: this order requires ${totalDebit.toLocaleString("en-US", {
           style: "currency",
           currency: "USD",
-        })}，目前現金只有 ${account.cash.toLocaleString("en-US", {
+        })}, but only ${account.cash.toLocaleString("en-US", {
           style: "currency",
           currency: "USD",
-        })}。`,
+        })} is available.`,
       };
     }
 
@@ -143,11 +144,11 @@ export function executeTrade(account, quote, input) {
   if (quantity > heldShares + 1e-9) {
     return {
       ok: false,
-      error: `持股不足：目前持有 ${heldShares.toLocaleString("en-US", {
+      error: `Insufficient shares: you hold ${heldShares.toLocaleString("en-US", {
         maximumFractionDigits: 6,
-      })} 股，無法賣出 ${quantity.toLocaleString("en-US", {
+      })} shares and cannot sell ${quantity.toLocaleString("en-US", {
         maximumFractionDigits: 6,
-      })} 股。`,
+      })} shares.`,
     };
   }
 
@@ -199,7 +200,7 @@ export function executeTrade(account, quote, input) {
 export function setCashBalance(account, inputValue) {
   const value = Number(inputValue);
   if (inputValue === "" || !Number.isFinite(value) || value <= 0) {
-    return { ok: false, error: "現金餘額必須是大於 0 的有效數字。" };
+    return { ok: false, error: "Cash balance must be a valid number greater than 0." };
   }
 
   const nextCash = roundMoney(value);
@@ -210,7 +211,8 @@ export function setCashBalance(account, inputValue) {
     account: {
       ...account,
       cash: nextCash,
-      // 自訂現金視為存入／提出，調整績效基準但不製造虛假投資損益。
+      // Treat manual cash changes as deposits or withdrawals by adjusting the
+      // performance baseline without creating artificial investment P&L.
       netContributions: roundMoney(account.netContributions + difference),
       dayStartEquity: roundMoney(account.dayStartEquity + difference),
     },

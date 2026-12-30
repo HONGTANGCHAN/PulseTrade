@@ -14,7 +14,7 @@ app.get("/api/market", async (_request, response) => {
 
   if (payload.quotes.length === 0) {
     response.status(502).json({
-      message: "目前無法取得市場行情，請稍後再試。",
+      message: "Market data is currently unavailable. Please try again shortly.",
       failures: payload.failures,
     });
     return;
@@ -43,6 +43,6 @@ if (isDevelopment) {
 }
 
 app.listen(port, "0.0.0.0", () => {
-  const mode = isDevelopment ? "開發模式" : "正式模式";
-  console.log(`PulseTrade 已啟動（${mode}）：http://localhost:${port}`);
+  const mode = isDevelopment ? "development" : "production";
+  console.log(`PulseTrade is running in ${mode} mode: http://localhost:${port}`);
 });

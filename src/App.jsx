@@ -47,7 +47,7 @@ function MarketStatus({ loading, stale, error }) {
     return (
       <span className="market-status market-status--loading">
         <i />
-        正在連線行情
+        Connecting to market
       </span>
     );
   }
@@ -55,14 +55,14 @@ function MarketStatus({ loading, stale, error }) {
     return (
       <span className="market-status market-status--stale">
         <i />
-        {error ? "行情連線異常" : "顯示最後成功報價"}
+        {error ? "Market connection error" : "Showing last successful quotes"}
       </span>
     );
   }
   return (
     <span className="market-status market-status--live">
       <i />
-      即時行情已連線
+      Market data connected
     </span>
   );
 }
@@ -82,11 +82,11 @@ function PositionRow({ symbol, position, quote, storedPrice }) {
         <span className="symbol-avatar">{symbol.slice(0, 1)}</span>
         <div>
           <strong>{symbol}</strong>
-          <span>{formatQuantity(position.shares)} 股</span>
+          <span>{formatQuantity(position.shares)} shares</span>
         </div>
       </div>
       <div className="position-metric">
-        <span>均價 / 現價</span>
+        <span>Avg. cost / Price</span>
         <strong>
           {formatCurrency(averageCost)}
           <b>/</b>
@@ -94,11 +94,11 @@ function PositionRow({ symbol, position, quote, storedPrice }) {
         </strong>
       </div>
       <div className="position-metric">
-        <span>市值</span>
+        <span>Market value</span>
         <strong>{formatCurrency(marketValue)}</strong>
       </div>
       <div className={`position-pnl ${positive ? "positive" : "negative"}`}>
-        <span>未實現損益</span>
+        <span>Unrealized P&L</span>
         <strong>
           {formatSignedCurrency(unrealizedPnl)}
           <em>
@@ -152,7 +152,7 @@ export default function App() {
       const response = await fetch("/api/market", { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok) {
-        throw new Error(payload.message || "市場行情服務暫時無法使用。");
+        throw new Error(payload.message || "The market-data service is temporarily unavailable.");
       }
       if (requestId !== requestIdRef.current) return;
 
@@ -179,10 +179,10 @@ export default function App() {
         ...current,
         loading: false,
         refreshing: false,
-        error: error instanceof Error ? error.message : "無法取得市場行情。",
+        error: error instanceof Error ? error.message : "Unable to retrieve market data.",
       }));
       showToast(
-        error instanceof Error ? error.message : "無法取得市場行情。",
+        error instanceof Error ? error.message : "Unable to retrieve market data.",
         "error",
       );
     }
@@ -224,7 +224,8 @@ export default function App() {
     [account, quotesBySymbol],
   );
 
-  // 紐約交易日跨日後，以當下總資產重新建立「今日損益」基準。
+  // When the New York trading date changes, reset the daily P&L baseline to
+  // the current total assets.
   useEffect(() => {
     if (quotes.length === 0) return;
     const synced = syncDayStart(account, metrics.totalAssets, getNewYorkDate());
@@ -244,7 +245,7 @@ export default function App() {
 
   const marketBreadth = useMemo(() => {
     if (quotes.length === 0) {
-      return { advances: 0, declines: 0, score: 50, label: "等待開盤資料" };
+      return { advances: 0, declines: 0, score: 50, label: "Waiting for market data" };
     }
     const changes = quotes.map((quote) =>
       quote.previousClose > 0
@@ -261,14 +262,14 @@ export default function App() {
     );
     const label =
       score >= 68
-        ? "風險偏好升溫"
+        ? "Risk appetite rising"
         : score >= 55
-          ? "偏多震盪"
+          ? "Moderately bullish"
           : score >= 45
-            ? "多空拉鋸"
+            ? "Balanced market"
             : score >= 32
-              ? "觀望氣氛濃"
-              : "避險情緒偏高";
+              ? "Cautious tone"
+              : "Risk-off sentiment";
 
     return { advances, declines, score, label };
   }, [quotes]);
@@ -290,9 +291,9 @@ export default function App() {
     const transaction = result.transaction;
     setOrder(null);
     showToast(
-      `${transaction.type === "buy" ? "買入" : "賣出"} ${formatQuantity(
+      `${transaction.type === "buy" ? "Bought" : "Sold"} ${formatQuantity(
         transaction.quantity,
-      )} 股 ${transaction.symbol} 已成交`,
+      )} shares of ${transaction.symbol}`,
     );
   };
 
@@ -301,12 +302,12 @@ export default function App() {
     setResetOpen(false);
     setOrder(null);
     setSettingsOpen(false);
-    showToast("帳戶已重置，持倉與交易紀錄已清空");
+    showToast("Account reset complete. Positions and trade history were cleared.");
   };
 
   const handleClearHistory = () => {
     setAccount((current) => ({ ...current, transactions: [] }));
-    showToast("交易紀錄已清空");
+    showToast("Transaction history cleared");
   };
 
   const cumulativePositive = metrics.cumulativePnl >= 0;
@@ -321,7 +322,7 @@ export default function App() {
       <div className="ambient ambient--two" />
 
       <header className="topbar">
-        <a className="brand" href="#" aria-label="PulseTrade 首頁">
+        <a className="brand" href="#" aria-label="PulseTrade home">
           <span className="brand-mark">
             <Activity size={21} strokeWidth={2.4} />
           </span>
@@ -339,7 +340,7 @@ export default function App() {
           <span className="topbar-divider" />
           <span className="clock-copy">
             <Clock3 size={14} />
-            行情更新 {formatClock(marketMeta.fetchedAt)}
+            Updated {formatClock(marketMeta.fetchedAt)}
           </span>
         </div>
       </header>
@@ -350,10 +351,10 @@ export default function App() {
             <div>
               <p className="eyebrow">PAPER PORTFOLIO · USD</p>
               <h1>
-                午安，<span>投資人</span>
+                Good afternoon, <span>Investor</span>
               </h1>
               <p className="overview-subtitle">
-                用真實市場節奏，驗證你的下一個交易想法。
+                Test your next trading idea against the rhythm of the real market.
               </p>
             </div>
             <div className="overview-controls">
@@ -365,28 +366,28 @@ export default function App() {
                   aria-expanded={settingsOpen}
                 >
                   <Settings2 size={16} />
-                  交易設定
+                  Trading settings
                 </button>
                 {settingsOpen && (
                   <div className="settings-popover">
                     <div className="settings-title">
                       <span>
-                        <strong>交易設定</strong>
-                        <small>套用至下一筆委託</small>
+                        <strong>Trading settings</strong>
+                        <small>Applies to your next order</small>
                       </span>
                       <button
                         className="icon-button icon-button--small"
                         type="button"
                         onClick={() => setSettingsOpen(false)}
-                        aria-label="關閉交易設定"
+                        aria-label="Close trading settings"
                       >
                         ×
                       </button>
                     </div>
                     <div className="setting-row">
                       <span>
-                        <strong>0.1% 模擬手續費</strong>
-                        <small>買賣成交金額皆收取</small>
+                        <strong>0.1% simulated fee</strong>
+                        <small>Charged on buys and sells</small>
                       </span>
                       <button
                         className={`toggle ${account.feeEnabled ? "on" : ""}`}
@@ -401,7 +402,7 @@ export default function App() {
                         }
                       >
                         <i />
-                        <span>{account.feeEnabled ? "開啟" : "關閉"}</span>
+                        <span>{account.feeEnabled ? "On" : "Off"}</span>
                       </button>
                     </div>
                     <button
@@ -413,7 +414,7 @@ export default function App() {
                       }}
                     >
                       <RotateCcw size={14} />
-                      重置整個帳戶
+                      Reset entire account
                     </button>
                   </div>
                 )}
@@ -423,24 +424,24 @@ export default function App() {
                 type="button"
                 onClick={() => loadMarket()}
                 disabled={marketMeta.refreshing || marketMeta.loading}
-                aria-label="立即更新行情"
+                aria-label="Refresh market data now"
               >
                 <RefreshCw
                   size={16}
                   className={marketMeta.refreshing ? "spinning" : ""}
                 />
-                <span>更新行情</span>
+                <span>Refresh quotes</span>
               </button>
             </div>
           </div>
 
           <div className="asset-grid">
             <div className="total-asset-block">
-              <span>總資產</span>
+              <span>Total assets</span>
               <strong>{formatCurrency(metrics.totalAssets)}</strong>
               <small>
                 <span className={cumulativePositive ? "positive" : "negative"}>
-                  累計 {formatSignedCurrency(metrics.cumulativePnl)}
+                  Total {formatSignedCurrency(metrics.cumulativePnl)}
                 </span>
                 <i>·</i>
                 {metrics.totalAssets > 0
@@ -461,11 +462,11 @@ export default function App() {
                 <WalletCards size={18} />
               </span>
               <span>
-                <small>現金餘額</small>
+                <small>Cash balance</small>
                 <strong>{formatCurrency(account.cash)}</strong>
                 <em>
                   <PencilLine size={12} />
-                  點擊編輯
+                  Click to edit
                 </em>
               </span>
             </button>
@@ -475,9 +476,11 @@ export default function App() {
                 <BarChart3 size={18} />
               </span>
               <span>
-                <small>持倉市值</small>
+                <small>Positions value</small>
                 <strong>{formatCurrency(metrics.holdingsValue)}</strong>
-                <em>{positionEntries.length} 檔持倉</em>
+                <em>
+                  {positionEntries.length} {positionEntries.length === 1 ? "position" : "positions"}
+                </em>
               </span>
             </div>
 
@@ -490,7 +493,7 @@ export default function App() {
                 <TrendingUp size={18} />
               </span>
               <span>
-                <small>今日損益</small>
+                <small>Today's P&L</small>
                 <strong className={todayPositive ? "positive" : "negative"}>
                   {formatSignedCurrency(metrics.todayPnl)}
                 </strong>
@@ -502,7 +505,7 @@ export default function App() {
                         : 0,
                     )}
                   </span>{" "}
-                  自紐約開盤基準
+                  Since New York day baseline
                 </em>
               </span>
             </div>
@@ -514,31 +517,31 @@ export default function App() {
             <div className="section-heading">
               <div>
                 <p className="eyebrow">MARKET WATCH</p>
-                <h2>市場報價</h2>
-                <p>{quotes.length || 22} 檔熱門美股 · 本交易日分時走勢</p>
+                <h2>Market watch</h2>
+                <p>{quotes.length || 22} popular US stocks · Current-session charts</p>
               </div>
               <div className="market-panel-tools">
                 <div className="mood-card">
                   <div>
-                    <span>市場氛圍</span>
+                    <span>Market mood</span>
                     <strong>{marketBreadth.label}</strong>
                   </div>
-                  <div className="mood-meter" aria-label={`市場氛圍分數 ${marketBreadth.score} / 100`}>
+                  <div className="mood-meter" aria-label={`Market mood score ${marketBreadth.score} / 100`}>
                     <i style={{ left: `${marketBreadth.score}%` }} />
                   </div>
                   <small>
-                    <b className="positive">{marketBreadth.advances} 漲</b>
-                    <span>{marketBreadth.declines} 跌</span>
+                    <b className="positive">{marketBreadth.advances} up</b>
+                    <span>{marketBreadth.declines} down</span>
                   </small>
                 </div>
                 <label className="search-box">
                   <Search size={16} />
-                  <span className="sr-only">搜尋股票</span>
+                  <span className="sr-only">Search stocks</span>
                   <input
                     type="search"
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder="搜尋代號或公司"
+                    placeholder="Search symbol or company"
                   />
                 </label>
               </div>
@@ -549,20 +552,20 @@ export default function App() {
                 <Info size={15} />
                 <span>
                   {marketHasError
-                    ? "最新行情連線失敗，目前保留上次成功資料。"
-                    : `${marketMeta.failures.length} 檔股票暫無最新報價，其餘行情正常。`}
+                    ? "The latest market refresh failed. Showing the last successful data."
+                    : `${marketMeta.failures.length} stocks have no fresh quote; all other quotes are current.`}
                 </span>
                 <button type="button" onClick={() => loadMarket()}>
-                  重試
+                  Retry
                 </button>
               </div>
             )}
 
             <div className="stock-columns" aria-hidden="true">
-              <span>股票</span>
-              <span>今日走勢</span>
-              <span>報價 / 漲跌</span>
-              <span>模擬交易</span>
+              <span>STOCK</span>
+              <span>INTRADAY</span>
+              <span>PRICE / CHANGE</span>
+              <span>PAPER TRADE</span>
             </div>
 
             <div className="stock-list" aria-live="polite">
@@ -582,15 +585,15 @@ export default function App() {
               {!marketMeta.loading && visibleQuotes.length === 0 && (
                 <div className="empty-state empty-state--compact">
                   <Search size={24} />
-                  <strong>{quotes.length === 0 ? "目前無法載入行情" : "找不到符合的股票"}</strong>
+                  <strong>{quotes.length === 0 ? "Unable to load market data" : "No matching stocks"}</strong>
                   <span>
                     {quotes.length === 0
-                      ? "請確認網路連線後重新整理。"
-                      : "試試股票代號、公司名稱或產業關鍵字。"}
+                      ? "Check your network connection and try again."
+                      : "Try a symbol, company name, or sector keyword."}
                   </span>
                   {quotes.length === 0 && (
                     <button className="secondary-button" type="button" onClick={() => loadMarket({ announce: true })}>
-                      重新連線
+                      Reconnect
                     </button>
                   )}
                 </div>
@@ -603,14 +606,16 @@ export default function App() {
               <div className="section-heading section-heading--compact">
                 <div>
                   <p className="eyebrow">POSITIONS</p>
-                  <h2>我的持倉</h2>
+                  <h2>My positions</h2>
                 </div>
-                <span className="count-badge">{positionEntries.length} 檔</span>
+                <span className="count-badge">
+                  {positionEntries.length} {positionEntries.length === 1 ? "asset" : "assets"}
+                </span>
               </div>
 
               <div className="positions-summary">
                 <div>
-                  <span>持倉成本</span>
+                  <span>Cost basis</span>
                   <strong>
                     {formatCurrency(
                       Object.values(account.positions).reduce(
@@ -621,7 +626,7 @@ export default function App() {
                   </strong>
                 </div>
                 <div>
-                  <span>未實現損益</span>
+                  <span>Unrealized P&L</span>
                   {(() => {
                     const unrealized =
                       metrics.holdingsValue -
@@ -644,8 +649,8 @@ export default function App() {
                     <span className="empty-state-icon">
                       <CircleDollarSign size={23} />
                     </span>
-                    <strong>尚未建立持倉</strong>
-                    <span>從左側市場報價選擇股票，開始第一筆模擬交易。</span>
+                    <strong>No positions yet</strong>
+                    <span>Choose a stock from Market Watch to place your first paper trade.</span>
                   </div>
                 ) : (
                   positionEntries.map(([symbol, position]) => (
@@ -665,12 +670,12 @@ export default function App() {
               <div className="section-heading section-heading--compact">
                 <div>
                   <p className="eyebrow">ACTIVITY</p>
-                  <h2>交易紀錄</h2>
+                  <h2>Transaction history</h2>
                 </div>
                 {account.transactions.length > 0 && (
                   <button className="text-button" type="button" onClick={handleClearHistory}>
                     <Trash2 size={14} />
-                    清空
+                    Clear
                   </button>
                 )}
               </div>
@@ -679,8 +684,8 @@ export default function App() {
                 {account.transactions.length === 0 ? (
                   <div className="empty-state empty-state--activity">
                     <ReceiptText size={23} />
-                    <strong>還沒有交易紀錄</strong>
-                    <span>成交後會在此顯示時間、股數、價格與金額。</span>
+                    <strong>No transactions yet</strong>
+                    <span>Completed trades will show their time, shares, price, and amount here.</span>
                   </div>
                 ) : (
                   account.transactions.slice(0, 40).map((transaction) => (
@@ -700,12 +705,12 @@ export default function App() {
                         <div>
                           <strong>{transaction.symbol}</strong>
                           <span className={transaction.type === "buy" ? "buy-text" : "sell-text"}>
-                            {transaction.type === "buy" ? "買入" : "賣出"}
+                            {transaction.type === "buy" ? "BUY" : "SELL"}
                           </span>
                         </div>
                         <small>
                           {formatTime(transaction.timestamp)} ·{" "}
-                          {formatQuantity(transaction.quantity)} 股 @ $
+                          {formatQuantity(transaction.quantity)} shares @ $
                           {formatPrice(transaction.price)}
                         </small>
                       </div>
@@ -716,8 +721,8 @@ export default function App() {
                         </strong>
                         <small>
                           {transaction.fee > 0
-                            ? `含費 ${formatCurrency(transaction.fee)}`
-                            : "免手續費"}
+                            ? `Fee ${formatCurrency(transaction.fee)}`
+                            : "No fee"}
                         </small>
                       </div>
                     </article>
@@ -731,8 +736,9 @@ export default function App() {
 
       <footer>
         <span>
-          本頁面為模擬交易，不涉及真實下單；報價與走勢來自 {marketMeta.source}
-          ，可能延遲，非投資建議。
+          This page is a trading simulator and never places real orders. Quotes and
+          charts are provided by {marketMeta.source}, may be delayed, and are not
+          investment advice.
         </span>
         <span>Paper trading · Real market context</span>
       </footer>
@@ -754,27 +760,28 @@ export default function App() {
           onSave={(nextAccount) => {
             setAccount(nextAccount);
             setBalanceOpen(false);
-            showToast("現金餘額已更新");
+            showToast("Cash balance updated");
           }}
         />
       )}
 
       {resetOpen && (
-        <Modal eyebrow="DANGER ZONE" title="重置整個帳戶？" onClose={() => setResetOpen(false)} width="narrow">
+        <Modal eyebrow="DANGER ZONE" title="Reset the entire account?" onClose={() => setResetOpen(false)} width="narrow">
           <div className="reset-illustration">
             <RotateCcw size={24} />
           </div>
           <p className="reset-copy">
-            這會清除所有持倉、交易紀錄與自訂設定，並將現金恢復為預設的{" "}
-            <strong>{formatCurrency(100_000)}</strong>。此操作無法復原。
+            This clears every position, transaction, and custom setting, and restores
+            cash to the default <strong>{formatCurrency(100_000)}</strong>. This action
+            cannot be undone.
           </p>
           <div className="modal-actions">
             <button className="secondary-button" type="button" onClick={() => setResetOpen(false)}>
-              取消
+              Cancel
             </button>
             <button className="danger-button" type="button" onClick={handleReset}>
               <RotateCcw size={15} />
-              確認重置
+              Reset account
             </button>
           </div>
         </Modal>

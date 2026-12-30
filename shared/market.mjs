@@ -1,34 +1,35 @@
 export const STOCKS = [
-  { symbol: "AAPL", name: "Apple", sector: "消費科技" },
-  { symbol: "MSFT", name: "Microsoft", sector: "雲端軟體" },
-  { symbol: "NVDA", name: "NVIDIA", sector: "半導體" },
-  { symbol: "TSLA", name: "Tesla", sector: "電動車" },
-  { symbol: "AMZN", name: "Amazon", sector: "電商與雲端" },
-  { symbol: "GOOGL", name: "Alphabet", sector: "網路科技" },
-  { symbol: "META", name: "Meta Platforms", sector: "社群平台" },
-  { symbol: "AMD", name: "Advanced Micro Devices", sector: "半導體" },
-  { symbol: "NFLX", name: "Netflix", sector: "串流娛樂" },
-  { symbol: "KO", name: "Coca-Cola", sector: "消費品" },
-  { symbol: "DIS", name: "Walt Disney", sector: "媒體娛樂" },
-  { symbol: "JPM", name: "JPMorgan Chase", sector: "金融服務" },
-  { symbol: "AVGO", name: "Broadcom", sector: "半導體" },
-  { symbol: "COST", name: "Costco", sector: "零售" },
-  { symbol: "SPCX", name: "Space Exploration Technologies", sector: "太空科技" },
-  { symbol: "PLTR", name: "Palantir Technologies", sector: "資料分析與國防" },
-  { symbol: "ORCL", name: "Oracle", sector: "企業軟體與雲端" },
-  { symbol: "COIN", name: "Coinbase Global", sector: "加密貨幣金融" },
-  { symbol: "MSTR", name: "Strategy", sector: "比特幣財務" },
-  { symbol: "UBER", name: "Uber Technologies", sector: "行動平台" },
-  { symbol: "INTC", name: "Intel", sector: "半導體" },
-  { symbol: "WMT", name: "Walmart", sector: "零售" },
+  { symbol: "AAPL", name: "Apple", sector: "Consumer Technology" },
+  { symbol: "MSFT", name: "Microsoft", sector: "Cloud Software" },
+  { symbol: "NVDA", name: "NVIDIA", sector: "Semiconductors" },
+  { symbol: "TSLA", name: "Tesla", sector: "Electric Vehicles" },
+  { symbol: "AMZN", name: "Amazon", sector: "E-commerce and Cloud" },
+  { symbol: "GOOGL", name: "Alphabet", sector: "Internet Technology" },
+  { symbol: "META", name: "Meta Platforms", sector: "Social Platforms" },
+  { symbol: "AMD", name: "Advanced Micro Devices", sector: "Semiconductors" },
+  { symbol: "NFLX", name: "Netflix", sector: "Streaming Entertainment" },
+  { symbol: "KO", name: "Coca-Cola", sector: "Consumer Goods" },
+  { symbol: "DIS", name: "Walt Disney", sector: "Media and Entertainment" },
+  { symbol: "JPM", name: "JPMorgan Chase", sector: "Financial Services" },
+  { symbol: "AVGO", name: "Broadcom", sector: "Semiconductors" },
+  { symbol: "COST", name: "Costco", sector: "Retail" },
+  { symbol: "SPCX", name: "Space Exploration Technologies", sector: "Space Technology" },
+  { symbol: "PLTR", name: "Palantir Technologies", sector: "Data Analytics and Defense" },
+  { symbol: "ORCL", name: "Oracle", sector: "Enterprise Software and Cloud" },
+  { symbol: "COIN", name: "Coinbase Global", sector: "Digital Asset Finance" },
+  { symbol: "MSTR", name: "Strategy", sector: "Bitcoin Treasury" },
+  { symbol: "UBER", name: "Uber Technologies", sector: "Mobility Platforms" },
+  { symbol: "INTC", name: "Intel", sector: "Semiconductors" },
+  { symbol: "WMT", name: "Walmart", sector: "Retail" },
 ];
 
 const QUOTE_TTL_MS = 20_000;
 const quoteCache = new Map();
 
 /**
- * Yahoo Finance 的 chart endpoint 提供最新價、前收盤價與歷史時間序列。
- * 本機 Node 伺服器與 Cloudflare Worker 共用這段邏輯，避免兩邊行情格式漂移。
+ * Yahoo Finance's chart endpoint provides the latest price, previous close,
+ * and historical time series. The local Node server and Cloudflare Worker share
+ * this logic so their market-data formats cannot drift apart.
  */
 async function fetchYahooChart(symbol) {
   const url = new URL(
@@ -49,7 +50,7 @@ async function fetchYahooChart(symbol) {
   });
 
   if (!response.ok) {
-    throw new Error(`Yahoo Finance 回傳 HTTP ${response.status}`);
+    throw new Error(`Yahoo Finance returned HTTP ${response.status}`);
   }
 
   const payload = await response.json();
@@ -59,7 +60,7 @@ async function fetchYahooChart(symbol) {
   const rawCloses = result?.indicators?.quote?.[0]?.close ?? [];
 
   if (!meta || !Number.isFinite(meta.regularMarketPrice)) {
-    throw new Error("Yahoo Finance 回傳的行情格式不完整");
+    throw new Error("Yahoo Finance returned an incomplete market-data response");
   }
 
   const points = timestamps
@@ -69,7 +70,8 @@ async function fetchYahooChart(symbol) {
     }))
     .filter((point) => Number.isFinite(point.value));
 
-  // API 若暫時沒提供今日分時資料，仍用前收盤建立單點，讓前端可安全繪圖。
+  // If intraday data is temporarily unavailable, use the previous close as a
+  // single point so the client can still render safely.
   if (points.length === 0) {
     const fallback =
       meta.chartPreviousClose ?? meta.previousClose ?? meta.regularMarketPrice;
@@ -108,7 +110,8 @@ async function getQuote(symbol) {
     return { quote, stale: false };
   } catch (error) {
     if (cached) {
-      // 上游暫時失效時保留最後成功資料，讓已載入的頁面仍能檢視資產。
+      // Keep the last successful quote during an upstream outage so loaded
+      // portfolios remain available for inspection.
       return {
         quote: cached.quote,
         stale: true,

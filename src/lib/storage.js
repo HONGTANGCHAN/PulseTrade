@@ -6,8 +6,9 @@ function isFinitePositive(value) {
 }
 
 /**
- * localStorage 可能被手動修改或來自舊版本；載入時逐層驗證，
- * 任何損壞資料都安全回到初始帳戶，避免白畫面。
+ * localStorage may be edited manually or contain data from an older version.
+ * Validate each layer during loading and recover safely to an empty account
+ * when data is corrupted, preventing a blank screen.
  */
 export function loadAccount() {
   try {

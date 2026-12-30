@@ -41,7 +41,7 @@ export default function Modal({
             {eyebrow && <p className="eyebrow">{eyebrow}</p>}
             <h2 id="modal-title">{title}</h2>
           </div>
-          <button className="icon-button" type="button" onClick={onClose} aria-label="關閉">
+          <button className="icon-button" type="button" onClick={onClose} aria-label="Close">
             <X size={19} />
           </button>
         </div>

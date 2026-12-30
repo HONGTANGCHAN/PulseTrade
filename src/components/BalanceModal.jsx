@@ -19,21 +19,21 @@ export default function BalanceModal({ account, onClose, onSave }) {
   };
 
   return (
-    <Modal eyebrow="帳戶設定" title="調整現金餘額" onClose={onClose}>
+    <Modal eyebrow="ACCOUNT SETTINGS" title="Adjust cash balance" onClose={onClose}>
       <div className="balance-preview">
         <div className="balance-preview-icon">
           <WalletCards size={22} />
         </div>
         <div>
-          <span>目前現金</span>
+          <span>Current cash</span>
           <strong>{formatCurrency(account.cash)}</strong>
         </div>
       </div>
 
       <form onSubmit={submit}>
         <label className="field-label" htmlFor="cash-balance">
-          新的現金餘額（USD）
-          <span>須為大於 0 的數字</span>
+          New cash balance (USD)
+          <span>Must be a number greater than 0</span>
         </label>
         <div className={`balance-input ${error ? "has-error" : ""}`}>
           <span>$</span>
@@ -58,10 +58,11 @@ export default function BalanceModal({ account, onClose, onSave }) {
           </div>
         )}
         <p className="balance-explanation">
-          調整現金會視為帳戶存入或提出，不會計入你的投資損益；持倉與交易紀錄不受影響。
+          Manual cash changes are treated as deposits or withdrawals and do not
+          count as investment P&L. Positions and transaction history are not affected.
         </p>
         <button className="primary-action primary-action--buy" type="submit">
-          套用新餘額
+          Apply new balance
         </button>
       </form>
     </Modal>

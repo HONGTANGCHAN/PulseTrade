@@ -9,7 +9,7 @@ import {
 
 const quote = { symbol: "AAPL", price: 100 };
 
-test("買入會扣除股款與 0.1% 手續費並建立持倉", () => {
+test("Buying deducts the trade value and 0.1% fee and creates a position", () => {
   const account = createInitialAccount();
   const result = executeTrade(account, quote, { type: "buy", quantity: "10.5" });
 
@@ -20,24 +20,24 @@ test("買入會扣除股款與 0.1% 手續費並建立持倉", () => {
   assert.equal(result.account.transactions.length, 1);
 });
 
-test("買入超過現金會被拒絕且不改變帳戶", () => {
+test("Buying with insufficient cash is rejected without changing the account", () => {
   const account = { ...createInitialAccount(), cash: 50 };
   const result = executeTrade(account, quote, { type: "buy", quantity: "1" });
 
   assert.equal(result.ok, false);
-  assert.match(result.error, /現金不足/);
+  assert.match(result.error, /Insufficient cash/);
   assert.equal(account.cash, 50);
 });
 
-test("賣出超過持股會被拒絕", () => {
+test("Selling more shares than held is rejected", () => {
   const account = createInitialAccount();
   const result = executeTrade(account, quote, { type: "sell", quantity: "1" });
 
   assert.equal(result.ok, false);
-  assert.match(result.error, /持股不足/);
+  assert.match(result.error, /Insufficient shares/);
 });
 
-test("完整買賣後保留已實現損益並移除空持倉", () => {
+test("A complete buy and sell records realized P&L and removes the empty position", () => {
   const bought = executeTrade(createInitialAccount(), quote, {
     type: "buy",
     quantity: "2",
@@ -54,7 +54,7 @@ test("完整買賣後保留已實現損益並移除空持倉", () => {
   assert.equal(sold.account.cash, 100019.58);
 });
 
-test("自訂現金不應製造虛假的累計損益", () => {
+test("Manual cash adjustments must not create artificial cumulative P&L", () => {
   const initial = createInitialAccount();
   const changed = setCashBalance(initial, "250000");
   const metrics = getPortfolioMetrics(changed.account, {});
@@ -63,7 +63,7 @@ test("自訂現金不應製造虛假的累計損益", () => {
   assert.equal(metrics.cumulativePnl, 0);
 });
 
-test("負數、空白與非數字現金會被驗證", () => {
+test("Negative, blank, and non-numeric cash values are rejected", () => {
   const account = createInitialAccount();
   assert.equal(setCashBalance(account, "").ok, false);
   assert.equal(setCashBalance(account, "-1").ok, false);
